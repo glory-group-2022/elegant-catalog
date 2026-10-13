@@ -81,18 +81,7 @@
   }
   .page img.lq{filter:blur(4px);transform:scale(1.03)}
   .page img.full{filter:none;transform:none}
-  .spread{
-    position:relative;display:flex;gap:0;margin-bottom:.9rem;cursor:zoom-in;
-    background:var(--card);border-radius:10px;overflow:hidden;box-shadow:var(--shadow);
-  }
-  .spread img{
-    flex:1 1 0;min-width:0;display:block;aspect-ratio:1/1;
-    background:#e8eaee;object-fit:cover;
-    transition:transform .25s ease, opacity .3s ease;
-  }
-  .spread img.lq{filter:blur(4px);transform:scale(1.03)}
-  .spread img.full{filter:none;transform:none}
-  .page .pgno, .spread .pgno{
+  .page .pgno{
     position:absolute;right:.5rem;bottom:.5rem;z-index:2;
     background:rgba(0,0,0,.55);color:#fff;font-size:.68rem;font-weight:700;
     padding:.12rem .5rem;border-radius:999px;pointer-events:none;
@@ -100,20 +89,13 @@
   }
 
   /* ---------- Device-specific sizing ---------- */
-  /* Desktop (fine pointer or wide screen): widen the catalog so pages are larger on PC */
+  /* Desktop (fine pointer or wide screen): widen the page so it fills the layout */
   @media (min-width: 769px), (pointer: fine){
     main{max-width:1180px}
-    /* DESKTOP ONLY: single page (e.g. page 1) = same size as ONE page of a
-       spread (each spread page is 50% of the container), centered, so the
-       single page's height matches a spread page. On mobile (portrait + landscape)
-       it keeps the previous behavior (full-width sizing). */
-    .page{width:50%;margin:0 auto .9rem}
   }
-  /* Mobile/tablet LANDSCAPE: book fills the screen VERTICALLY — each spread page is
-     sized from viewport height (square, aspect 1/1) and the pair sits centered
-     side-by-side at full height. Width is capped (min) so even very short/narrow
-     landscape screens never overflow horizontally. The rotate overlay already hides
-     automatically in landscape, so it never covers this layout. */
+  /* Mobile/tablet LANDSCAPE: the page fills the screen VERTICALLY (square, aspect 1/1),
+     centered. Width is capped from viewport height so short/narrow landscape screens
+     never overflow horizontally. The rotate overlay hides automatically in landscape. */
   @media (orientation: landscape) and (max-width: 932px),
          (pointer: coarse) and (orientation: landscape){
     main{max-width:none;padding:1rem .75rem 6rem}
@@ -124,15 +106,6 @@
     }
     .page img{
       width:auto;height:min(calc(100vh - 5rem), calc(100vw - 1.5rem));
-      aspect-ratio:1/1;
-    }
-    .spread{
-      justify-content:center;
-      padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);
-    }
-    .spread img{
-      flex:0 0 auto;min-width:0;width:auto;
-      height:min(calc(100vh - 5rem), calc((100vw - 1.5rem) / 2));
       aspect-ratio:1/1;
     }
   }
@@ -247,35 +220,20 @@
 
 <script>
 (function(){
-  // One continuous gallery — NO sections. Global page numbers 1..36.
-  // Pairing: page 1 is the only single page; every other page pairs as
-  // (2,3), (4,5), (6,7), ... The final page of an odd-range tail stays single.
+  // One continuous gallery — NO sections, NO spreads. Every page renders alone.
+  // Global page numbers 1..36, one figure per page, full width.
   var TOTAL = 36;
   var V = "?v=1"; // cache-buster: forces fresh images after content updates
 
   var gallery = document.getElementById("gallery");
-  var items = [{first:1, last:1, isSpread:false}];
-  for (var p = 2; p <= TOTAL; p += 2){
-    var pairLast = Math.min(p + 1, TOTAL);
-    items.push({first:p, last:pairLast, isSpread:pairLast !== p});
-  }
-
   var html = "";
-  items.forEach(function(it){
-    if (!it.isSpread){
-      var n = ("00" + it.first).slice(-3);
-      html += '<figure class="page" data-page="' + it.first + '">' +
-              '<img data-src="images/page-' + n + '.jpg' + V + '" alt="ELEGANT 2027 catalogue page ' + it.first + '" ' +
-                   'loading="lazy" decoding="async">' +
-              '<span class="pgno">' + it.first + '</span></figure>';
-    } else {
-      var n1 = ("00" + it.first).slice(-3), n2 = ("00" + it.last).slice(-3);
-      html += '<figure class="spread" data-pages="' + it.first + ',' + it.last + '">' +
-              '<img data-src="images/page-' + n1 + '.jpg' + V + '" alt="ELEGANT 2027 catalogue page ' + it.first + '" loading="lazy" decoding="async">' +
-              '<img data-src="images/page-' + n2 + '.jpg' + V + '" alt="ELEGANT 2027 catalogue page ' + it.last + '" loading="lazy" decoding="async">' +
-              '<span class="pgno">' + it.first + '-' + it.last + '</span></figure>';
-    }
-  });
+  for (var n0 = 1; n0 <= TOTAL; n0++){
+    var n = ("00" + n0).slice(-3);
+    html += '<figure class="page" data-page="' + n0 + '">' +
+            '<img data-src="images/page-' + n + '.jpg' + V + '" alt="ELEGANT 2027 catalogue page ' + n0 + '" ' +
+                 'loading="lazy" decoding="async">' +
+            '<span class="pgno">' + n0 + '</span></figure>';
+  }
   gallery.innerHTML = html;
 
   // Lazy fade-in + low-quality placeholder trick
@@ -315,24 +273,13 @@
   function fitLB(){
     var vw = lbStage.clientWidth;
     var vh = lbStage.clientHeight;
-    var gap = 0;
-    // In landscape, a 2-page spread fills the screen HEIGHT (pair side by side);
-    // otherwise fit by width as before.
-    var fillHeight = (window.innerWidth > window.innerHeight) && lbImgs.length > 1;
-    var per = fillHeight ? Math.floor(vh - gap)
-                         : (lbImgs.length > 1 ? Math.floor((vw - gap) / 2) : vw);
+    // One page per view: fit by width (never upscale past natural size).
     lbImgs.forEach(function(img){
       var nw = img.naturalWidth, nh = img.naturalHeight;
-      if (fillHeight){
-        var h = Math.min(nh, per);
-        img.style.width = "auto";
-        img.style.height = h + "px";
-      } else {
-        var w = Math.min(nw, per);
-        if (lbImgs.length === 1 && nw < vw && nh < lbStage.clientHeight) w = nw;
-        img.style.width = w + "px";
-        img.style.height = "auto";
-      }
+      var w = Math.min(nw, vw);
+      if (nw < vw && nh < lbStage.clientHeight) w = nw;
+      img.style.width = w + "px";
+      img.style.height = "auto";
     });
   }
 
@@ -375,17 +322,11 @@
   }
 
   gallery.addEventListener("click", function(e){
-    var fig = e.target.closest(".page, .spread");
+    var fig = e.target.closest(".page");
     if (!fig) return;
     var imgs = fig.querySelectorAll("img");
-    var items = [], cap, pages;
-    if (fig.classList.contains("spread")){
-      pages = fig.getAttribute("data-pages").split(",");
-      cap = "Pages " + pages[0] + "-" + pages[1];
-    } else {
-      pages = [fig.getAttribute("data-page")];
-      cap = "Page " + pages[0];
-    }
+    var items = [];
+    var cap = "Page " + fig.getAttribute("data-page");
     for (var i = 0; i < imgs.length; i++){
       items.push({ src: imgs[i].currentSrc || imgs[i].src || imgs[i].getAttribute("data-src"),
                    alt: imgs[i].alt });

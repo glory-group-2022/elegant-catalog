@@ -75,8 +75,8 @@
     box-shadow:var(--shadow);margin-bottom:.9rem;cursor:zoom-in;
   }
   .page img{
-    display:block;width:100%;height:auto;aspect-ratio:1/1;
-    background:#e8eaee;object-fit:cover;
+    display:block;width:100%;height:auto;aspect-ratio:1199/1312;
+    background:#e8eaee;object-fit:contain;
     transition:transform .25s ease, opacity .3s ease;
   }
   .page img.lq{filter:blur(4px);transform:scale(1.03)}
@@ -105,8 +105,8 @@
       width:auto;margin-left:auto;margin-right:auto;
     }
     .page img{
-      width:auto;height:min(calc(100vh - 5rem), calc(100vw - 1.5rem));
-      aspect-ratio:1/1;
+      width:auto;height:min(calc(100vh - 5rem), calc(calc(100vw - 1.5rem) * 1.0942));
+      aspect-ratio:1199/1312;
     }
   }
 
@@ -221,9 +221,9 @@
 <script>
 (function(){
   // One continuous gallery — NO sections, NO spreads. Every page renders alone.
-  // Global page numbers 1..36, one figure per page, full width.
-  var TOTAL = 36;
-  var V = "?v=1"; // cache-buster: forces fresh images after content updates
+  // Global page numbers 1..38, one figure per page, full width.
+  var TOTAL = 38;
+  var V = "?v=2"; // cache-buster: forces fresh images after content updates
 
   var gallery = document.getElementById("gallery");
   var html = "";

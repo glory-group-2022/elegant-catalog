@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <title>ELEGANT Sportswear — 2027 Catalogue</title>
 <meta name="description" content="ELEGANT 2027 sportswear catalogue — football kits, basketball uniforms, caps, bags & socks. Order directly on WhatsApp.">
 <!-- Social / WhatsApp link preview (Open Graph + Twitter card) -->
@@ -11,8 +13,8 @@
 <meta property="og:title" content="ELEGANT Sportswear — 2027 Catalogue">
 <meta property="og:description" content="ELEGANT 2027 sportswear catalogue — football kits, basketball uniforms, caps, bags & socks. Order directly on WhatsApp.">
 <meta property="og:url" content="https://glory-group-2022.github.io/elegant-catalog/">
-<meta property="og:image" content="https://glory-group-2022.github.io/elegant-catalog/images/og-2027.jpg?v=2">
-<meta property="og:image:secure_url" content="https://glory-group-2022.github.io/elegant-catalog/images/og-2027.jpg?v=2">
+<meta property="og:image" content="https://glory-group-2022.github.io/elegant-catalog/images/og-2027.jpg?v=20261213b">
+<meta property="og:image:secure_url" content="https://glory-group-2022.github.io/elegant-catalog/images/og-2027.jpg?v=20261213b">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -21,7 +23,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ELEGANT Sportswear — 2027 Catalogue">
 <meta name="twitter:description" content="ELEGANT 2027 sportswear catalogue — football kits, basketball uniforms, caps, bags & socks. Order directly on WhatsApp.">
-<meta name="twitter:image" content="https://glory-group-2022.github.io/elegant-catalog/images/og-2027.jpg?v=2">
+<meta name="twitter:image" content="https://glory-group-2022.github.io/elegant-catalog/images/og-2027.jpg?v=20261213b">
 <style>
   :root{
     --ink:#111318;
@@ -223,7 +225,8 @@
   // One continuous gallery — NO sections, NO spreads. Every page renders alone.
   // Global page numbers 1..38, one figure per page, full width.
   var TOTAL = 38;
-  var V = "?v=2"; // cache-buster: forces fresh images after content updates
+  var BUILD = "20261213b"; // build stamp — must match version.json
+  var V = "?v=" + BUILD; // cache-buster: forces fresh images after content updates
 
   var gallery = document.getElementById("gallery");
   var html = "";
@@ -396,6 +399,23 @@
     window.addEventListener("orientationchange", rotUpdate);
     rotUpdate();
   }
+
+  /* ---------- Stale-cache guard ----------
+     If the deployed build differs from this page's BUILD stamp, force one
+     fresh reload with a unique query so users never see an old catalogue. */
+  try {
+    if (!sessionStorage.getItem("es_reload_" + BUILD)) {
+      fetch("version.json?_=" + Date.now(), {cache:"no-store"})
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          if (d && d.build && d.build !== BUILD){
+            sessionStorage.setItem("es_reload_" + BUILD, "1");
+            location.replace(location.pathname + "?b=" + Date.now());
+          }
+        })
+        .catch(function(){});
+    }
+  } catch(e){}
 
 })();
 </script>
